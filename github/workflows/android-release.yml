@@ -1,59 +1,42 @@
-name: Build QUPTAN WE EGYPT PRO APK
+
+name: Build QUPTAN PRO APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-
-permissions:
-  contents: read
+    branches:
+      - main
+    paths:
+      - 'QUPTAN-PRO.zip'
+      - '.github/workflows/build-apk.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Extract project ZIP
-        run: |
-          unzip -q QUPTAN_WE_EGYPT_PRO_NAVY_GOLD_ICON_FINAL_SOURCE.zip -d source
-          cp -a source/QUPTAN_WE_EGYPT_PRO_V2/. .
+      - name: Extract complete QUPTAN package
+        run: unzip -o QUPTAN-PRO.zip -d .
 
-      - name: Setup Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - name: Build Android APK
+        uses: gradle/gradle-build-action@v3
         with:
-          channel: stable
-          cache: true
-
-      - name: Generate Android project
-        run: flutter create --platforms=android --project-name quptan_we_egypt_pro .
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Generate app icon and splash
-        run: |
-          dart run flutter_launcher_icons
-          dart run flutter_native_splash:create
-
-      - name: Analyze Dart code
-        run: flutter analyze
-        continue-on-error: true
-
-      - name: Build release APK
-        run: flutter build apk --release
+          gradle-version: '8.9'
+          build-root-directory: android-webview
+          arguments: assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: QUPTAN-WE-EGYPT-PRO-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: QUPTAN-PRO-Android-APK
+          path: android-webview/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14

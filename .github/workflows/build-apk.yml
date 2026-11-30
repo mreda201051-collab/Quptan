@@ -1,12 +1,12 @@
-name: Build QUPTAN Android APK
+name: Build QUPTAN PRO APK
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
-      - 'android-webview/**'
+      - 'QUPTAN-PRO.zip'
+      - 'QUPTAN-PRO-review2.zip'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -15,6 +15,13 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+      - name: Extract complete project archive
+        run: |
+          if [ -f QUPTAN-PRO.zip ]; then
+            unzip -o QUPTAN-PRO.zip -d .
+          else
+            unzip -o QUPTAN-PRO-review2.zip -d .
+          fi
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -29,7 +36,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: QUPTAN-V4-Android-APK
-          path: android-webview/app/build/outputs/apk/debug/app-debug.apk
+          name: Quptan_Pro-APK
+          path: android-webview/app/build/outputs/apk/debug/Quptan_Pro.apk
           if-no-files-found: error
           retention-days: 14
